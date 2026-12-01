@@ -164,7 +164,7 @@
 \begin{frame}{Online Bootstrap in \cite{Fang_et_al_2018}}
 
     \begin{enumerate}
-    \item \textbf{Data}: $Z_1, Z_2, \ldots$ independent identically 
+    \item \textbf{Data}: $Z_1, Z_2, \ldots$ independent identically
     distributed with some unknown distribution $P$.
     \item \textbf{Original SGD path}: initialize with any $\hat{\theta}_0$
     and define
@@ -175,7 +175,7 @@
     with $\gamma_n = \gamma_1 n^{-\alpha}$, $\gamma_1 > 0$, $\alpha \in (1/2, 1)$.
     \item \textbf{Bootstrapped path}: let $W_1, W_2, \ldots$ be independent identically 
     distributed non-negative
-    random variables with $\mathbb{E}[W_1] = \text{Var}(W_1) = 1$. 
+    random variables with $\mathbb{E}[W_1] = \text{Var}(W_1) = 1$ and independent of the data. 
     With the same starting point $\hat{\theta}^*_0 := \hat{\theta}_0$,
     define
     \begin{align*}
@@ -183,7 +183,6 @@
         \bar{\theta}^*_n &:= \frac{1}{n}\sum_{i=1}^n \hat{\theta}^*_i.
     \end{align*}
     \end{enumerate}
-
 \end{frame}
 
 \section{Theoretical Results of Online Bootstrap in \cite{Fang_et_al_2018}}
@@ -215,32 +214,68 @@
 \end{assumption}
 \end{frame}
 
-\begin{frame}{Theoretical Results of Online Bootstrap in \cite{Fang_et_al_2018}}
+\begin{frame}{Theoretical Results of Online Bootstrap in \cite{Fang_et_al_2018} (continued)}
+\setlength{\abovedisplayskip}{3pt}
+\setlength{\belowdisplayskip}{3pt}
 
 \begin{proposition}
-    Let $H := \nabla^2 L(\theta_0)$ and
-    $S := P\big[\nabla \ell(\theta_0; Z)\, \nabla \ell(\theta_0; Z)^\top\big]$.
-    Let $\gamma_n = \gamma_1 n^{-\alpha}$ with $\gamma_1 > 0$, $\alpha \in (1/2, 1)$,
-    and let $W_1, W_2, \ldots$ be as in the bootstrapped path. Then:
+    Under Assumption 1, we have
 
     \begin{enumerate}
-        \item \textbf{Averaged SGD}: as $n \to \infty$,
+        \item \textbf{Asymptotic Linearity}: as $n \to \infty$,
         \begin{equation*}
-            \sqrt{n}\,(\bar{\theta}_n - \theta_0) \rightsquigarrow N_p\big(0,\, H^{-1} S H^{-1}\big).
+            \sqrt{n} (\bar{\theta}_n^*-\theta_0) = - \frac{1}{\sqrt{n}} [\nabla^2 L(\theta_0)]^{-1} 
+            \sum_{i=1}^n W_i \nabla \ell(\theta_0; Z_i) + o_{P}(1).
         \end{equation*}
-        \item \textbf{Online bootstrap}: conditionally on the data,
-        $\sqrt{n}\,(\bar{\theta}^*_n - \bar{\theta}_n)$ has the same limit, in the sense that
+        \item \textbf{Convergence of Kolmogorov-Smirnov Distance}: Let $P^*$ be the conditional 
+        probability given the data. Then, as $n \to \infty$,
         \begin{equation*}
             \sup_{v \in \mathbb{R}^p}
-            \Big| \mathbb{P}^*\big(\sqrt{n}\,(\bar{\theta}^*_n - \bar{\theta}_n) \leqslant v\big)
-            - \mathbb{P}\big(\sqrt{n}\,(\bar{\theta}_n - \theta_0) \leqslant v\big) \Big|
+            \Big | P^* \big (  \sqrt{n}(\bar{\theta}^*_n - \bar{\theta}_n) \leqslant v \big)
+            - P \big(\sqrt{n}(\bar{\theta}_n - \theta_0) \leqslant v \big) \Big |
             \to 0
         \end{equation*}
-        in probability, where $\mathbb{P}^*$ is the probability over $W_1, \ldots, W_n$
-        given $Z_1, \ldots, Z_n$.
+        in probability.
     \end{enumerate}
 \end{proposition}
+
+\begin{proof}
+    Check conditions in Theorem 2 of \cite{Polyak_Juditsky_1992}.
+\end{proof}
+
 \end{frame}
+
+\begin{frame}{Asymptotic Normality}
+    Put 
+
+    \begin{equation*}
+        \Sigma := [\nabla^2 L(\theta_0)]^{-1} 
+        P[\nabla \ell(\theta_0; Z) \nabla \ell(\theta_0; Z)^T] 
+        [\nabla^2 L(\theta_0)]^{-1}.
+    \end{equation*}
+
+    Then, we have
+    the following (unconditional) limits in distribution as $n \to \infty$:
+
+    \begin{equation*}
+        \sqrt{n}(\bar{\theta}_n - \theta_0) \to N_p(0, \Sigma),
+    \end{equation*}
+    \begin{equation*}
+        \sqrt{n}(\bar{\theta}_n^* - \theta_0) \to N_p(0, 2\Sigma),
+    \end{equation*}
+    \begin{equation*}
+        \sqrt{n}(\bar{\theta}_n^* - \bar{\theta}_n) \to N_p(0, \Sigma).
+    \end{equation*}
+
+    If we condition on the data,
+    then the third limit is still valid.
+\end{frame}
+
+\begin{frame}{Statistical Inference Using Proposition 1}
+
+\end{frame}
+
+
 
 \section{The Roots of Online Bootstrap in \cite{Fang_et_al_2018}}
 
