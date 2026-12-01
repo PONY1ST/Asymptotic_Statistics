@@ -50,6 +50,7 @@
 \setbeamertemplate{theorems}[numbered]
 
 \newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{assumption}{Assumption}
 
 \begin{document}
 
@@ -193,9 +194,8 @@
 
 \begin{frame}{Theoretical Results of Online Bootstrap in \cite{Fang_et_al_2018}}
 
-\begin{proposition}
+\begin{assumption}
     Let $L(\theta)= P[\ell(\theta; Z)]$ and say $\theta \in \Theta \subseteq \mathbb{R}^p$. 
-    Assume all of the following:
 
     \begin{enumerate}
         \item $L(\theta)$ is convex 
@@ -204,15 +204,42 @@
         The gradient $\nabla L(\theta)$ is globally Lipschitz continuous.
         The Hessian $\nabla^2 L(\theta)$ is locally Lipschitz continuous at $\theta_0$
         and is positive definite at $\theta_0$.
-        \item For some constant $C$ and some function $\delta(\cdot)$ with
-        $\delta(x) \to 0$ as $x \to 0$,
+        \item We have
         \begin{align*}
-            P\big[\|\nabla \ell(\theta; Z)\|^2\big] &\le C(1 + \|\theta\|^2), \\
-            P\big[\|\nabla \ell(\theta; Z) - \nabla \ell(\theta_0; Z)\|^2\big] &\le \delta(\|\theta - \theta_0\|).
+            P\big[\|\nabla \ell(\theta; Z)\|^2\big] & \leqslant C(1 + \|\theta\|^2), \\
+            P\big[\|\nabla \ell(\theta; Z) - \nabla \ell(\theta_0; Z)\|^2\big] &
+            \leqslant \delta(\|\theta - \theta_0\|),
         \end{align*}
+        where $C$ is a constant and $\delta(x) \to 0$ as $x \to 0$.
+    \end{enumerate}
+\end{assumption}
+\end{frame}
+
+\begin{frame}{Theoretical Results of Online Bootstrap in \cite{Fang_et_al_2018}}
+
+\begin{proposition}
+    Let $H := \nabla^2 L(\theta_0)$ and
+    $S := P\big[\nabla \ell(\theta_0; Z)\, \nabla \ell(\theta_0; Z)^\top\big]$.
+    Let $\gamma_n = \gamma_1 n^{-\alpha}$ with $\gamma_1 > 0$, $\alpha \in (1/2, 1)$,
+    and let $W_1, W_2, \ldots$ be as in the bootstrapped path. Then:
+
+    \begin{enumerate}
+        \item \textbf{Averaged SGD}: as $n \to \infty$,
+        \begin{equation*}
+            \sqrt{n}\,(\bar{\theta}_n - \theta_0) \rightsquigarrow N_p\big(0,\, H^{-1} S H^{-1}\big).
+        \end{equation*}
+        \item \textbf{Online bootstrap}: conditionally on the data,
+        $\sqrt{n}\,(\bar{\theta}^*_n - \bar{\theta}_n)$ has the same limit, in the sense that
+        \begin{equation*}
+            \sup_{v \in \mathbb{R}^p}
+            \Big| \mathbb{P}^*\big(\sqrt{n}\,(\bar{\theta}^*_n - \bar{\theta}_n) \leqslant v\big)
+            - \mathbb{P}\big(\sqrt{n}\,(\bar{\theta}_n - \theta_0) \leqslant v\big) \Big|
+            \to 0
+        \end{equation*}
+        in probability, where $\mathbb{P}^*$ is the probability over $W_1, \ldots, W_n$
+        given $Z_1, \ldots, Z_n$.
     \end{enumerate}
 \end{proposition}
-    
 \end{frame}
 
 \section{The Roots of Online Bootstrap in \cite{Fang_et_al_2018}}
