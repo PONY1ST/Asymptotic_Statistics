@@ -16,7 +16,7 @@
 \hypersetup{colorlinks=true, allcolors=blue} %all links and citations in blue
 \usepackage{datetime2} %for the dtmnow command
 
-\title{A New Method of Online Bootstrap}
+\title{Online Bootstrap and a Generalization}
 \author{Wen, Zehai}
 \date{\DTMnow}
 
@@ -145,7 +145,128 @@ Wen, Zehai}
 \setcounter{tocdepth}{0}
 \tableofcontents
 
-\chapter{A New Method of Online Bootstrap}
+\chapter{Online Bootstrap}
+
+This chapter aims to serve as a study notes for 
+the online bootstrap method presented in the paper \cite{Fang_et_al_2018}
+along with Theorem 2 of \cite{Polyak_Juditsky_1992},
+which is the major tool used in proving the theoretical 
+results of \cite{Fang_et_al_2018}.
+
+\section{Basic Setup}\label{sec:basic_setup}
+
+The objective of the online bootstrap method is to 
+apply bootstrap in the context of online learning plus 
+stochastic gradient descent.
+The term \textbf{online} means that 
+the observed data points $z_1, z_2, \ldots$, modeled
+as realizations of independent random variables 
+$Z_1, Z_2, \ldots$ with some unknown common distribution $P$,
+are arriving one at a time.
+Any statistical method is required to deal with $Z_n$ as soon as it arrives 
+and is not allowed to memorize any substantial porportion of the given data.
+We consider a general situation of online learning 
+where the statistician has chosen a loss function $\ell(\theta; z)$
+and aims to minimize \textbf{the expected loss} $L(\theta) := P[\ell(\theta; Z)]$
+to get an optimal parameter $\theta_0 \in \Theta \subseteq \mathbb{R}^p$.
+In other words,
+
+\begin{equation*}
+  \theta_0 \in \argmin_{\theta \in \Theta} L(\theta).
+\end{equation*}
+A standard online learning method is to implement \textbf{the stochastic gradient descent (SGD)}.
+Initialize with any $\hat{\theta}_0 \in \Theta$
+and define, for all $n \geqslant 1$, that 
+
+\begin{equation*}
+  \hat{\theta}_n := \hat{\theta}_{n-1} - \gamma_n \nabla \ell(\hat{\theta}_{n-1}; Z_n),
+\end{equation*}
+where $\gamma_n > 0$ are constants 
+chosen by the statistician known as the 
+\textbf{step sizes} or \textbf{learning rates} 
+and $\nabla \ell(\theta; z)$ denotes the gradient with respect to the $\theta$ component.
+A standard choice of learning rates 
+supported in literature is $\gamma_n = \gamma_1 n^{- \alpha}$ 
+for fixed $\gamma_1 > 0$ and $\alpha \in \bracket{\frac{1}{2},1}$.
+\textbf{The averaged SGD estimator} is defined by 
+
+\begin{equation*}
+  \bar{\theta}_n := \frac{1}{n}\sum_{i=1}^n \hat{\theta}_i.
+\end{equation*}
+As we shall discuss with a bit more detail soon, 
+classical results guarantee that, 
+under conditions on the learning rates and the loss function,
+especially the minimum of the loss function,
+we have both $\hat{\theta}_n$ and $\bar{\theta}_n$
+being consistent with respect to $\theta_0$ 
+and both being asymptotically normal 
+\citep{Robbins_Monro_1951,Fabian_1968,Polyak_Juditsky_1992}.
+
+However, 
+the above classical results 
+only ensure the validity of the point estimators 
+$\hat{\theta}_n$ and $\bar{\theta}_n$ to $\theta_0$.
+If we wish to carry out inference on $\theta_0$ such as constructing 
+confidence sets using 
+these estimators, we will need to know the distribution of 
+$\hat{\theta}_n$ or $\bar{\theta}_n$,
+which is difficult.
+Although we do have asymptotic normality results, 
+the asymptotic covariance matrix depends 
+on $\squared{\nabla^2 L(\theta_0)}^{-1}$,
+the inverse Hessian of the true expected value at the true parameter,
+which is again unknwon and costly to estimate.
+The online setting that any inference results must be available 
+at every large $n$ provides additional challenges to the inference.
+
+Online bootstrap is meant to solve these challenges and to provide 
+inference results of $\theta_0$ using bootstrap.
+Writing this document in 2026, the term \textbf{online bootstrap} 
+is a standard terminology referring to the method 
+introduced in \cite{Fang_et_al_2018} because there are many later articles building 
+on this method.
+The method by \cite{Fang_et_al_2018} is defined as follows.
+Given the above SGD procedure,
+the statistician fixes any sequence
+$W_1, W_2, \ldots$ 
+of independent identically distributed non-negative random variables 
+with $\mathbb{E}[W_1] = \text{Var}(W_1) = 1$ that is also 
+independent of the data.
+With the same starting point $\hat{\theta}^*_0 := \hat{\theta}_0$,
+put, for every $n \geqslant 1$:
+
+\begin{equation*}
+  \hat{\theta}^*_n := \hat{\theta}^*_{n-1} - \gamma_n W_n \nabla \ell(\hat{\theta}^*_{n-1}; Z_n)
+\end{equation*}
+and 
+\begin{equation*}
+  \bar{\theta}^*_n := \frac{1}{n}\sum_{i=1}^n \hat{\theta}^*_i,
+\end{equation*}
+where 
+\begin{equation*}
+  \gamma_n := \gamma_1 n^{- \alpha}
+\end{equation*}
+for fixed constants $\gamma_1 > 0$ and $\alpha \in \bracket{\frac{1}{2},1}$.
+
+\section{Theorem 2 in \cite{Polyak_Juditsky_1992}}
+
+The theoretical results in \cite{Fang_et_al_2018}
+builds directly on Theorem 2 of \cite{Polyak_Juditsky_1992},
+which we shall study first.
+
+\section{Theoretical Results in \cite{Fang_et_al_2018}}
+
+We state some theoretical results.
+
+\section{Consequences of Theoretical Results in \cite{Fang_et_al_2018}}
+
+asc normality plus inference.
+
+\section{Why is Online Bootstrap a Bootstrap Method?}
+
+some text
+
+\chapter{Generalization of Online Bootstrap}
 
 \section{Basic Setup}\label{sec:basic_setup}
 
