@@ -273,6 +273,38 @@
 
 \begin{frame}{Statistical Inference Using Proposition 1}
 
+To carry out inference, the standard way is to estimate 
+quantiles of $\sqrt{n}(\bar{\theta}_n - \theta_0)$.
+Given $\alpha \in (0,1)$ and $k \in \{1, \ldots, p\}$,
+suppose that $a$ and $b$ are quantiles of the $k$th coordiante such that 
+
+\begin{equation*}
+    P \curly{a \leqslant \sqrt{n}(\bar{\theta}_{n,k} - \theta_{0,k}) \leqslant b} = 1-\alpha.
+\end{equation*}
+Then 
+
+\begin{equation*}
+    P \curly{ \theta_{0,k} \in \squared{\bar{\theta}_{n,k}-\frac{b}{\sqrt{n}}, 
+    \bar{\theta}_{n,k}-\frac{a}{\sqrt{n}}}} = 1-\alpha.
+\end{equation*}
+\end{frame}
+
+\begin{frame}{Statistical Inference Using Proposition 1 (continued)}
+
+To estimate $a$ and $b$ using online bootstrap, let us put, for $b \in \{1, \ldots, B\}$, that 
+
+\begin{align*}
+        \hat{\theta}^{*b}_n &:= \hat{\theta}^{*b}_{n-1} - \gamma_n W_{n,b} \nabla \ell(\hat{\theta}^{*b}_{n-1}; Z_n), &
+        \bar{\theta}^{*b}_n &:= \frac{1}{n}\sum_{i=1}^n \hat{\theta}^{*b}_i.
+\end{align*}
+
+Then if $\hat{q}_{\alpha}$ is the sample $\alpha$-quantile 
+of $\curly{\bar{\theta}^{*b}_{n,k}-\bar{\theta}_{n,k}}_{b=1}^B$, then
+a bootstrap confidence interval of $\theta_{0,k}$ is given by 
+
+\begin{equation*}
+    \squared{\bar{\theta}_{n,k} - \hat{q}_{1-\alpha}, \bar{\theta}_{n,k} - \hat{q}_{\alpha}}.
+\end{equation*}
 \end{frame}
 
 
@@ -284,32 +316,50 @@
 \end{frame}
 
 \begin{frame}{Why is Online Bootstrap a Bootstrap Method?}
+
     \begin{enumerate}
-        \item The most popular approach is frequentist and is that of 
-        \cite{Cantoni_Ronchetti_2001} (M-estimation).
-        \item  \cite{Russo_Greco_2022} proposes a misclassification 
-        model. 
-        \item Roots of our method: robust heavy-tailed modeling in Bayesian statistics 
-\citep{Desgagne_2015, Gagnon_et_al_2020}.
+        \item Given data $Z_1, \ldots, Z_N$, suppose hypothetically
+        that we are forced to do the bootstrap using empirical distribution (impractical).
+        \item We get a bootstrap sample $Z_1^*, \ldots, Z_N^*$ by sampling 
+        with replacement from $\{Z_1, \ldots, Z_N\}$.
+        \item Let $K_i$ be the number of times which $Z_i$ shows up in 
+        $\{Z_1^*, \ldots, Z_N^*\}$. Reorder $\{Z_1^*, \ldots, Z_N^*\}$
+        such that it becomes $\{K_1 \text{ times } Z_1, \ldots, K_N \text{ times } Z_N\}$.
+        \item Do SGD with batch size $K_1, \ldots, K_N$ to get 
+        
+        \begin{equation*}
+            \begin{split}
+                & \hat{\theta}_1^* = \hat{\theta}_0^* - \gamma_1 K_1 \nabla \ell(\hat{\theta}_0^*; Z_1), \\
+                & \hat{\theta}_2^* = \hat{\theta}_1^* - \gamma_2 K_2 \nabla \ell(\hat{\theta}_1^*; Z_2), \\
+                & \cdots \\
+                & \hat{\theta}_N^* = \hat{\theta}_{N-1}^* - \gamma_N K_N \nabla \ell(\hat{\theta}_{N-1}^*; Z_N).
+            \end{split}
+        \end{equation*}
+        \item Given that $K_i \sim \text{Bernoulli} \bracket{N, \frac{1}{N}}$, $K_i \to \text{Poisson}(1)$ as $N \to \infty$.
     \end{enumerate}
 
 \end{frame}
 
-\section{Our Contributions}
+\section{New Research Proposal}
 
 \begin{frame}
     \tableofcontents[currentsection]
 \end{frame}
 
-\begin{frame}{Existing Methods and Roots of Our Appraoch}
-    \begin{enumerate}
-        \item The most popular approach is frequentist and is that of 
-        \cite{Cantoni_Ronchetti_2001} (M-estimation).
-        \item  \cite{Russo_Greco_2022} proposes a misclassification 
-        model. 
-        \item Roots of our method: robust heavy-tailed modeling in Bayesian statistics 
-\citep{Desgagne_2015, Gagnon_et_al_2020}.
-    \end{enumerate}
+\begin{frame}{New Research Proposal}
+    Suppose that $\hat{P}_n$
+        is any online continuous estimation of $P$ using 
+        $Z_1, \ldots, Z_n$.
+    Sample $Z_n^*$ from $\hat{P}_n$ when $Z_n$ arrives.
+    Put $\hat{\theta}_0^*:= \hat{\theta}_0$ and, for $n \geqslant 1$,
+
+    \begin{equation*}
+        \hat{\theta}_n^* := \hat{\theta}_{n-1}^*-\gamma_n \nabla \ell(\hat{\theta}_{n-1}^*; Z_n^*).
+    \end{equation*}
+    
+    Question: does this more general type of online bootstrap also is consistent 
+    and asymptotically normal? If yes, does this method we propose provide any advantage 
+    compared to \cite{Fang_et_al_2018}?
 
 \end{frame}
 
