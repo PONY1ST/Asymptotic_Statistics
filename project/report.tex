@@ -135,6 +135,7 @@ Wen, Zehai}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
 \newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{assumption}[theorem]{Assumption} 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -147,13 +148,13 @@ Wen, Zehai}
 
 \chapter{Online Bootstrap}
 
-This chapter aims to serve as a study notes for 
+This chapter aims to serve as study notes for 
 the online bootstrap method presented in the paper \cite{Fang_et_al_2018}
 along with Theorem 2 of \cite{Polyak_Juditsky_1992},
 which is the major tool used in proving the theoretical 
 results of \cite{Fang_et_al_2018}.
 
-\section{Basic Setup}\label{sec:basic_setup}
+\section{Setup}\label{sec:basic_setup}
 
 The objective of the online bootstrap method is to 
 apply bootstrap in the context of online learning plus 
@@ -253,6 +254,241 @@ for fixed constants $\gamma_1 > 0$ and $\alpha \in \bracket{\frac{1}{2},1}$.
 The theoretical results in \cite{Fang_et_al_2018}
 builds directly on Theorem 2 of \cite{Polyak_Juditsky_1992},
 which we shall study first.
+
+Suppose that we have an unknwon function $R : \mathbb{R}^p \to \mathbb{R}^p$
+(in application of \cite{Fang_et_al_2018}, $R = \nabla L$)
+such that, for every given point $x_{t-1} \in \mathbb{R}^p$ (in application,
+$x_{t-1} = \hat{\theta}_{n-1}$ or $\hat{\theta}_{n-1}^*$ if $t=n$),
+we can get an observation $y_t$ (in application, 
+$y_t = \nabla \ell(\hat{\theta}_{n-1};Z_n)$ or $W_n\nabla \ell(\hat{\theta}_{n-1}^*;Z_n)$ if $t=n$) satisfying 
+
+\begin{equation*}
+  y_t = R(x_{t-1}) + \xi_t,
+\end{equation*}
+where $\xi_t$ is a random error term.
+The theorem studies the problem 
+of finding the solution $x^* \in \mathbb{R}^p$
+of the equation $R(x) = 0$ by using the observations $y_t$'s 
+using an averaged estimator.
+Specificially, 
+after we initialize with any
+$x_0 \in \mathbb{R}^p$,
+for every $t \geqslant 1$,
+we first get an observation 
+
+\begin{equation*}
+  y_t = R(x_{t-1}) + \xi_t,
+\end{equation*}
+then put 
+
+\begin{equation}\label{sgd}
+  x_t := x_{t-1} - \gamma_t y_t,
+\end{equation}
+where $\gamma_t > 0$ are fixed learning rates, and 
+
+\begin{equation*}
+  \bar{x}_t := \frac{1}{t} \sum_{i=0}^{t-1} x_i.
+\end{equation*}
+
+Then the consistency and asymptotic normality of $\bar{x}_t$ 
+is ensured if we assume all of the following:
+
+\begin{assumption}\label{assump:Lyapunov}
+There exists a continuously differentiable function $V: \mathbb{R}^p \to \mathbb{R}$
+whose gradient is globally Lipschitz continuous
+such that $V(x^*) = 0$, for some constant $\alpha > 0$ we have 
+$V(x) \geqslant \alpha \abs{x}^2$ for all $x \in \mathbb{R}^p$,
+and 
+
+\begin{equation}\label{lyapunov_R_positive}
+  [\nabla V(x-x^*)]^T R(x) > 0
+\end{equation}
+for all $x \neq x^*$.
+
+In particular, this implies that 
+$x^*$ is the unique root of $R$ and of $V$.
+\end{assumption}
+
+In other words, 
+\hyperref[assump:Lyapunov]{Assumption~\ref*{assump:Lyapunov}}
+assumes that we have already managed to come up with a Lyapunov 
+function $V(x-x^*)$ for the dynamical system 
+
+\begin{equation}\label{ode}
+  \frac{\mathrm{d}}{\mathrm{d} s} x(s) = - R(x(s))
+\end{equation}
+because, along any solution $x(s)$ of \eqref{ode}, we have
+
+\begin{equation}\label{dds_V}
+  \frac{\mathrm{d}}{\mathrm{d} s} V(x(s)-x^*) = -[\nabla V(x(s)-x^*)]^T R(x(s)) < 0
+\end{equation}
+by \eqref{lyapunov_R_positive},
+so that a classical result in dynamical system 
+(see for example Theorem 2.0.1 of \cite{Wiggins_2003})
+shows that the constant solution $x(s) \equiv x^*$
+of \eqref{ode} is asymptotically stable. (Recall that 
+a solution $x(s)$ to a dynamical system $\frac{\mathrm{d}}{\mathrm{d} s} x(s) = R(x(s))$ is \textbf{Lyapunov stable}
+if for all $\epsilon > 0$ there exists a $\delta > 0$ only 
+depending on $\epsilon$ such that for all $t_0 \in \mathbb{R}$
+and all other solution $y(t)$ with the property $\abs{y(t_0)-x(t_0)} < \delta$,
+we always have that $\abs{x(t)-y(t)} < \epsilon$ for all $t > t_0$.
+It is \textbf{asymptotically stable} is it is Lyapunov stable and furthermore 
+there exists a constant $b>0$ such that whenever $t_0 \in \mathbb{R}$ and 
+$y(t)$ is another solution such that $\abs{y(t_0)-x(t_0)} < b$,
+we always have $\abs{y(t)-x(t)} \to 0$ as $t \to \infty$.)
+Equation \eqref{ode} corresponds to our SGD in the following way.
+Put, for each $t \geqslant 1$, 
+
+\begin{equation*}
+  s_t := \sum_{i=1}^t  \gamma_i.
+\end{equation*}
+Then $s_t - s_{t-1} = \gamma_t$
+and the Euler method implemented on \eqref{ode}
+with step sizes $\gamma_t$ yields 
+
+\begin{equation}\label{euler}
+  x(s_t) \approx x(s_{t-1}) - \gamma_t R(x(s_{t-1})).
+\end{equation}
+If we match $x_t$ in \eqref{sgd} to $x(s_t)$,
+then \eqref{sgd} is merely \eqref{euler} plus a noise.
+
+\hyperref[assump:Lyapunov]{Assumption~\ref*{assump:Lyapunov}} is 
+a qualitative assumption that is used only for consistency.
+As mentioned in class, standard M-estimation results 
+assume the uniqueness of minimum and the well-separatedness 
+of the minimum. Here a different path is taken.
+While also assuming that the minimum is unique,
+here is we assume that the minimum attracts the SGD trajectories
+without assuming it is well-separated.
+For asymptotic normality however, we need a more quantitative version 
+of \hyperref[assump:Lyapunov]{Assumption~\ref*{assump:Lyapunov}},
+in particular a more quantitative version of \eqref{lyapunov_R_positive}:
+(note that in the original paper there is a typo in this assumption)
+
+\begin{assumption}\label{assump:Lyapunov_quantitative}
+There exist constants $\lambda > 0$ and $\epsilon > 0$ such that
+for all $x$ with $\abs{x-x^*} \leqslant \epsilon$,
+we have 
+
+\begin{equation*}
+  [\nabla V(x-x^*)]^T R(x) > \lambda V(x-x^*).
+\end{equation*}
+\end{assumption}
+
+If we have 
+\hyperref[assump:Lyapunov_quantitative]{Assumption~\ref*{assump:Lyapunov_quantitative}}
+and assume that a solution $x(s)$ of \eqref{ode} is such that $x(s) \to x^*$ as $s \to \infty$,
+then, for all large $s$,
+we can update \eqref{dds_V}
+to 
+
+\begin{equation*}
+  \frac{\mathrm{d}}{\mathrm{d} s} V(x(s)-x^*) = -[\nabla V(x(s)-x^*)]^T R(x(s)) < 
+  -\lambda V(x(s)-x^*).
+\end{equation*}
+It follows that 
+
+\begin{equation*}
+  V(x(s)-x^*) \leqslant V(x(0)-x^*)e^{-\lambda s}
+\end{equation*}
+and the convergence towards $x^*$ is exponential.
+
+Despite having
+\hyperref[assump:Lyapunov_quantitative]{Assumption~\ref*{assump:Lyapunov_quantitative}},
+we do still need a linearization assumption for asymptotic normality:
+
+\begin{assumption}\label{assump:linearization}
+There exists a $p \times p$ real matrix $G$
+whose real part of every eigenvalue is positive,
+such that there exist constants $K_1 < \infty$, $\epsilon > 0$, and $\lambda \in (0,1]$
+such that 
+
+\begin{equation*}
+  \abs{R(x)-G(x-x^*)} \leqslant K_1 \abs{x-x^*}^{1+\lambda}
+\end{equation*}
+for all $x$ with $\abs{x-x^*} \leqslant \epsilon$.
+
+In particular, by setting $x=x^*$, this implies the existence of $x^*$.
+\end{assumption}
+
+When we assume only \hyperref[assump:Lyapunov]{Assumption~\ref*{assump:Lyapunov}}
+and \hyperref[assump:Lyapunov_quantitative]{Assumption~\ref*{assump:Lyapunov_quantitative}},
+$R$ does not even have to be differentiable at $x^*$.
+If $R$ is differentiable and $G$ is the Jacobian matrix of $R$ at $x^*$,
+then Taylor's theorem shows that the remainder term is of order $o(\abs{x-x^*})$.
+\hyperref[assump:linearization]{Assumption~\ref*{assump:linearization}}
+therefore requires a bit more than that: 
+$R$ have to be slightly closer to the linear part so that it can be 
+linearized with the remainder term of order $O(\abs{x-x^*}^{1+\lambda})$.
+One way to achieve \hyperref[assump:linearization]{Assumption~\ref*{assump:linearization}}
+is to assume that $R$ is continuously differentiable 
+close to $x^*$ with $\lambda$-Hölder 
+continuous derivative and put $G$ to be the Jacobian of $R$ at $x^*$.
+To see why this is a sufficient condition,
+let $J_R(x)$ be the Jacobian of $R$ at $x$. We have
+
+\begin{equation*}
+  R(x)-G(x-x^*) = \int_0^1 \squared{J_R(x^* + u(x-x^*)) - G}(x-x^*) \mathrm{d} u
+\end{equation*}
+and 
+
+\begin{equation*}
+  \abs{R(x)-G(x-x^*)} \leqslant \int_0^1 K u^{\lambda} \abs{x-x^*}^{\lambda} \mathrm{d} u \abs{x-x^*} 
+  = \frac{K}{1+\lambda} \abs{x-x^*}^{1+\lambda},
+\end{equation*}
+where $K$ is the constant in Hölder continuity.
+
+We now move to assumptions regarding the $\xi_t$'s.
+
+\begin{assumption}
+  $\{\xi_t\}_{t=1}^{\infty}$ is a martingale difference process.
+That is, there exists a filtered probability space $(\Omega, F, \{F_t\}_{t=0}^{\infty}, P)$
+on which the $\xi_t$'s are defined, are summable, and 
+
+\begin{equation*}
+  \mathbb{E}[\xi_t \mid F_{t-1}] = 0
+\end{equation*}
+almost surely for every $t \geqslant 1$.
+\end{assumption}
+
+We remark that 
+this assumption is a result of the required application.
+One certainly can make stronger assumptions 
+such that $\xi_t = y_t - R(x_{t-1})$'s are independent and identically distributed
+but all useful applications will be ruled out in the process.
+For example, recall that in \cite{Fang_et_al_2018}, if $t=n$,
+$\xi_t$'s equals to either 
+$\nabla \ell(\hat{\theta}_{n-1};Z_n) - \nabla L(\hat{\theta}_{n-1})$
+or $W_n\nabla \ell(\hat{\theta}_{n-1}^*;Z_n) - \nabla L(\hat{\theta}_{n-1}^*)$.
+By setting $F_t$ to be either $\sigma(Z_1, \ldots, Z_n)$ 
+or $\sigma((Z_1, W_1), \ldots, (Z_n, W_n))$,
+the martingale difference condition is immediately satisfied
+while the $\xi_t$'s are clearly not, for example, independent.
+(In particular, this is also why in \cite{Polyak_Juditsky_1992} the 
+$F_t$'s are hold flexible without a specific definition.)
+More technical assumptions
+
+\begin{assumption}
+For some constant $K_2 < \infty$ and all $t \geqslant 1$, we have 
+
+\begin{equation*}
+  \mathbb{E} \squared{\abs{\xi_t}^2 \mid F_{t-1}} + \abs{R(x_{t-1})}^2 \leqslant K_2 (1+ \abs{x_{t-1}}^2)
+\end{equation*}
+almost surely.
+\end{assumption}
+
+\begin{assumption}
+The following decomposition takes place.
+For every $t \geqslant 1$:
+
+\begin{equation*}
+  \xi_t = \xi_t(0) + \zeta_t(x_{t-1}),
+\end{equation*}
+where
+\end{assumption}
+
+
+
 
 \section{Theoretical Results in \cite{Fang_et_al_2018}}
 
