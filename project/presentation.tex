@@ -218,7 +218,7 @@
 \setlength{\abovedisplayskip}{3pt}
 \setlength{\belowdisplayskip}{3pt}
 
-\begin{proposition}
+\begin{theorem}[\cite{Fang_et_al_2018}]
     Under Assumption 1, we have
 
     \begin{enumerate}
@@ -237,11 +237,33 @@
         \end{equation*}
         in probability.
     \end{enumerate}
-\end{proposition}
+\end{theorem}
 
 \begin{proof}
     Check conditions in Theorem 2 of \cite{Polyak_Juditsky_1992}.
 \end{proof}
+
+\end{frame}
+
+\begin{frame}{An Outline of Theorem 2 of \cite{Polyak_Juditsky_1992}}
+\begin{theorem}[Informal, \cite{Polyak_Juditsky_1992}]
+    $\bar{\theta}_n$ is consistent and asymptotically normal 
+    if we assume all of the following:
+
+    \begin{enumerate}
+        \item The minimum $\theta_0$ is unique.
+        \item The dynamical system $\frac{\mathrm{d}}{\mathrm{d} s} \theta(s) = - \nabla L(\theta(s))$
+        admits a \textbf{Lyapunov function} so that $\theta(s) \equiv \theta_0$ is an \textbf{asymptotically stable} solution.
+        \item The function $\nabla L(\theta(s))$ can be properly linearized.
+        \item $\nabla \ell(\hat{\theta}_{n-1};Z_n) - \nabla L(\hat{\theta}_{n-1})$
+        is a \textbf{martingale difference sequence} under filters $F_n = \sigma(Z_1, \ldots, Z_n)$
+        that satisfy a technical growth condition and a technical decomposition.
+        \item The learning rates $\gamma_n$ are neither too fast nor too slow.
+    \end{enumerate}
+\end{theorem}
+
+We emphasize that Theorem 2 is applicable for $\bar{\theta}_n^*$
+as well with minimum changes.
 
 \end{frame}
 
