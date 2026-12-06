@@ -673,7 +673,7 @@ trivially from the three equations
 \eqref{asc_linearity, asc_linearity_classic, asc_linearity_boot}, 
 put 
 
-\begin{equation*}
+\begin{equation*}\label{sigma}
   \Sigma := [\nabla^2 L(\theta_0)]^{-1} 
         P[\nabla \ell(\theta_0; Z) \nabla \ell(\theta_0; Z)^T] 
         [\nabla^2 L(\theta_0)]^{-1}.
@@ -733,7 +733,7 @@ the authors provided quite a few examples of application to situations
 like linear models, logistic regression, and so on.
 We will not go over these examples. 
 Instead, what I want to do in this section is to 
-illustrate concretly how to do inference using \hyperref[thm:Fang_main]{Theorem~\ref*{thm:Fang_main}}.
+illustrate how to do inference using \hyperref[thm:Fang_main]{Theorem~\ref*{thm:Fang_main}}.
 
 Given $\alpha \in (0,1)$ and $k \in \{1, \ldots, p\}$,
 the task I would like to take on is to construct 
@@ -763,13 +763,55 @@ and
 \end{equation*}
 Here $\{W_{n,b}\}_{b=1}^B$ is, for each fixed $n$, 
 independent identically distributed copies of $W_n$.
-Then if $\hat{q}_{\alpha}$ is the sample $\alpha$-quantile 
-of $\curly{\bar{\theta}^{*b}_{n,k}-\bar{\theta}_{n,k}}_{b=1}^B$, then
-a bootstrap confidence interval of $\theta_{0,k}$ is given by 
+For $\beta \in (0,1)$, let us write $\hat{q}_{\beta}$ for the sample $\beta$-quantile
+of $\curly{\bar{\theta}^{*b}_{n,k}-\bar{\theta}_{n,k}}_{b=1}^B$.
+Then a bootstrap confidence interval of $\theta_{0,k}$ of level $1-\alpha$ is given by
+
+\begin{equation}\label{boot_CI}
+    \squared{\bar{\theta}_{n,k} - \hat{q}_{1-\frac{\alpha}{2}}, \bar{\theta}_{n,k} - \hat{q}_{\frac{\alpha}{2}}}.
+\end{equation}
+
+To see why \eqref{boot_CI} indeed has asymptotic coverage $1-\alpha$,
+let us put 
 
 \begin{equation*}
-    \squared{\bar{\theta}_{n,k} - \hat{q}_{1-\alpha}, \bar{\theta}_{n,k} - \hat{q}_{\alpha}}.
+  T_n := \sqrt{n}(\bar{\theta}_{n,k} - \theta_{0,k})
 \end{equation*}
+and 
+\begin{equation*}
+  T_n^* := \sqrt{n}(\bar{\theta}^*_{n,k} - \bar{\theta}_{n,k}).
+\end{equation*}
+For simplicity, 
+we will also define $\sigma_k^2 := \Sigma_{kk}$
+for $\Sigma$ given in \eqref{sigma} and assume that $\sigma_k^2 > 0$ for all $k$ 
+(which holds, for example, when $P[\nabla \ell(\theta_0; Z) \nabla \ell(\theta_0; Z)^T]$ is positive definite).
+Although \eqref{KS_dist} is stated using vectors in $\mathbb{R}^p$,
+we can easily convert it to one coordinate by taking,
+for every given $x \in \mathbb{R}$,
+the vector $v \in \mathbb{R}^p$ with $v_k = x$
+and all other component increasing to $\infty$ and get 
+
+\begin{equation*}
+  \sup_{x \in \mathbb{R}} \abs{P^*(T_n^* \leqslant x) - P(T_n \leqslant x)} \to 0
+\end{equation*}
+in probability as $n \to \infty$.
+Given that it has already been justified in the proof of 
+\eqref{KS_dist} in \cite{Fang_et_al_2018}
+that, asymptotically,
+$T_n$ and $T_n^*$ both has distribution $N(0, \sigma_k^2)$,
+setting $c_n^*(\beta)$ to be the $\beta$-quantile of $T_n^*$ under $P^*$ 
+will yield 
+
+\begin{equation*}
+  P \curly{\theta_{0,k} \in \squared{\bar{\theta}_{n,k} - \hat{q}_{1-\frac{\alpha}{2}}, \bar{\theta}_{n,k} - \hat{q}_{\frac{\alpha}{2}}}}
+  = P \curly{c_n^*\bracket{\tfrac{\alpha}{2}} \leqslant T_n \leqslant c_n^*\bracket{1-\tfrac{\alpha}{2}}}
+  \to \Phi\bracket{z_{1-\frac{\alpha}{2}}} - \Phi\bracket{z_{\frac{\alpha}{2}}} = 1-\alpha,
+\end{equation*}
+as $n \to \infty$.
+Here $z_{\beta} := \Phi^{-1}(\beta)$ for every $\beta$.
+
+This bootstrap interval is but one choice among many possibilities,
+but it illustrates the principle.
 
 \section{Why is Online Bootstrap a Bootstrap Method?}\label{sec:why_bootstrap}
 
@@ -863,7 +905,38 @@ Therefore, \eqref{reordered_hypo_boot}
 corresponds to the online bootstrap method introduced in 
 \hyperref[sec:basic_setup]{Section~\ref*{sec:basic_setup}}
 with all $W_i$'s following Poisson distribution of rate $1$.
+This completes the authors' explanation 
+to why their method corresponds to bootstrap.
 
+Another possible link is to relate the online bootstrap method 
+to the \textbf{weighted bootstrap}.
+Recall that the weighted bootstrap refers to the following procedure.
+Given data points $Z_1, \ldots, Z_N$ independent identically 
+distributed following some unknown distribution $P$,
+draw a random weight vector $W_N = (W_{N,1}, \ldots, W_{N,N})$ 
+that is non-negative, sums to $1$, and is independent of data. 
+Define the \textbf{weighted empirical measure} as
+
+\begin{equation*}
+  \hat{P}_n^* := \frac{1}{N} \sum_{i=1}^n W_{N, i}\delta_{Z_i}.
+\end{equation*}
+For a standard application, when $T$ is a statistical functional 
+and $\hat{\theta}_N := T(\hat{P}_N)$, where $\hat{P}_N$
+is the empirical distribution of $Z_1, \ldots, Z_N$,
+is an estimator, the bootstrap estimator is defined by $\hat{\theta}_N^*:=
+T(\hat{P}_n^*)$ and inference can be carried out 
+for instance by using the distribution $\sqrt{n}(\hat{\theta}_N^*-\hat{\theta}_N)$
+conditioned on the data.
+
+One can clearly observe some similarities between the weighted bootstrap and the online 
+bootstrap: both kept $Z_n$'s still and multiple a random variable in front.
+However, a direct link between the two is still hard to establish because,
+first of all, points drawn from the weighted bootstrap still 
+do come from the original data set and it goes back to the previous case explained by 
+the authors; secondly, the $W_i$'s used by the authors are not required to form 
+any weights in any way (each is already of expectation $1$).
+Therefore, in the end, the authors just did not bring up the weighted bootstrap at all 
+in their article.
 
 \chapter{A Generalization of Online Bootstrap}
 
