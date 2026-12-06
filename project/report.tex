@@ -249,7 +249,7 @@ where
 \end{equation*}
 for fixed constants $\gamma_1 > 0$ and $\alpha \in \bracket{\frac{1}{2},1}$.
 
-\section{Theorem 2 in \cite{Polyak_Juditsky_1992}}
+\section{Theorem 2 in \cite{Polyak_Juditsky_1992}}\label{sec:PJ_theorem2}
 
 The theoretical results in \cite{Fang_et_al_2018}
 builds directly on Theorem 2 of \cite{Polyak_Juditsky_1992},
@@ -440,7 +440,7 @@ where $K$ is the constant in Hölder continuity.
 
 We now move to assumptions regarding the $\xi_t$'s.
 
-\begin{assumption}
+\begin{assumption}\label{assump:martingale_difference}
   $\{\xi_t\}_{t=1}^{\infty}$ is a martingale difference process.
 That is, there exists a filtered probability space $(\Omega, F, \{F_t\}_{t=0}^{\infty}, P)$
 on which the $\xi_t$'s are defined, are summable, and 
@@ -466,7 +466,6 @@ the martingale difference condition is immediately satisfied
 while the $\xi_t$'s are clearly not, for example, independent.
 (In particular, this is also why in \cite{Polyak_Juditsky_1992} the 
 $F_t$'s are hold flexible without a specific definition.)
-More technical assumptions
 
 \begin{assumption}
 For some constant $K_2 < \infty$ and all $t \geqslant 1$, we have 
@@ -477,36 +476,549 @@ For some constant $K_2 < \infty$ and all $t \geqslant 1$, we have
 almost surely.
 \end{assumption}
 
-\begin{assumption}
-The following decomposition takes place.
-For every $t \geqslant 1$:
+In other words, we make an assumption 
+controlling the conditional growth of $y_t$
+formulated only using $\xi$'s and $R$:
 
 \begin{equation*}
-  \xi_t = \xi_t(0) + \zeta_t(x_{t-1}),
+  \begin{split}
+  \tab[0.4cm] & \mathbb{E} \squared{ \abs{y_t}^2 \mid F_{t-1}}
+  = \abs{R(x_{t-1})}^2 + 2 R(x_{t-1})^T \mathbb{E}[\xi_t \mid F_{t-1}]
+  + \mathbb{E} \squared{\abs{\xi_t}^2 \mid F_{t-1}}
+  \\ & = \mathbb{E} \squared{\abs{\xi_t}^2 \mid F_{t-1}} + \abs{R(x_{t-1})}^2 \leqslant K_2 (1+ \abs{x_{t-1}}^2).
+  \end{split}
 \end{equation*}
-where
+Here the cross term disappears by 
+\hyperref[assump:martingale_difference]{Assumption~\ref*{assump:martingale_difference}}.
+
+To illustrate the use of this assumption, 
+recall the Lyapunov function $V$ from 
+\hyperref[assump:Lyapunov]{Assumption~\ref*{assump:Lyapunov}}
+which satisfies $V(x) \geqslant \alpha \abs{x}^2$ for all $x \in \mathbb{R}^p$.
+By using 
+
+\begin{equation*}
+  \abs{x}^2 \leqslant 2 \abs{x-x^*}^2 + 2 \abs{x^*}^2 \leqslant \frac{2}{\alpha} V(x-x^*) + 2 \abs{x^*}^2,
+\end{equation*}
+we can write one more step in the bound of $\mathbb{E} \squared{ \abs{y_t}^2 \mid F_{t-1}}$:
+
+\begin{equation*}
+  \mathbb{E} \squared{ \abs{y_t}^2 \mid F_{t-1}}
+  \leqslant K_2 (1+ \abs{x_{t-1}}^2)
+  \leqslant K_2(1+\frac{2}{\alpha} V(x_{t-1}-x^*) + 2 \abs{x^*}^2).
+\end{equation*}
+
+On the other hand,
+suppose that $L$ is the global Lipschitz constant of $\nabla V$.
+Then, for every $u \in \mathbb{R}^p$ and every $h \in \mathbb{R}^p$, 
+we always have 
+
+\begin{equation*}
+  V(u+h) \leqslant V(u) + \nabla V(u)^T h + \frac{L}{2} \abs{h}^2.
+\end{equation*}
+Set $u = x_{t-1}-x^*$ and $h = - \gamma_t y_t$ to get 
+
+\begin{equation*}
+  V(x_t - x^*) \leqslant V(x_{t-1}-x^*) - \gamma_t \nabla V(x_{t-1}-x^*)^T y_t 
+  + \frac{L}{2} \gamma_t^2 \abs{y_t}^2.
+\end{equation*}
+Now condition on $F_{t-1}$ and use $\mathbb{E}[y_t \mid F_{t-1}] = R(x_{t-1})$
+to get 
+
+\begin{equation*}
+  \begin{split}
+  \tab[0.4cm] & \mathbb{E} \squared{ V(x_t - x^*) \mid F_{t-1}}
+  \leqslant V(x_{t-1}-x^*) - \gamma_t \nabla V(x_{t-1}-x^*)^T R(x_{t-1}) 
+  + \frac{L}{2} \gamma_t^2 \mathbb{E} \squared{ \abs{y_t}^2 \mid F_{t-1}}
+  \\ & \leqslant V(x_{t-1}-x^*) - \gamma_t \nabla V(x_{t-1}-x^*)^T R(x_{t-1}) 
+  + \frac{LK_2}{2} (1+\frac{2}{\alpha} V(x_{t-1}-x^*) + 2 \abs{x^*}^2)
+  \end{split}
+\end{equation*}
+Therefore, $\curly{V(x_t - x^*)}_{t=1}^{\infty}$ is \textit{almost supermartingale}
+and hence will be convergent by a theorem 
+of \cite{Robbins_Siegmund_1971},
+greatly helpful of showing the consistency.
+
+We end with two other assumptions.
+
+\begin{assumption}
+The decomposition 
+
+\begin{equation*}
+  \xi_t = \xi_t(0) + \zeta_t(x_{t-1})
+\end{equation*}
+
+takes place
+for every $t \geqslant 1$
+such that all of the following holds
+
+\begin{enumerate}
+  \item For every $t \geqslant 1$, $\mathbb{E}[\xi_t(0) \mid F_{t-1}] = 0$ almost surely.
+  \item There exists a random variable $S > 0$ such that 
+  $\mathbb{E} \squared{\xi_t(0)\xi_t(0)^T\mid F_{t-1}} \to S$ 
+  in probability as $t \to \infty$.
+  \item The following conditional uniform integrability assumption holds 
+  \begin{equation*}
+    \lim_{C \to \infty} \sup_t \mathbb{E} \squared{\abs{\xi_t(0)}^2 \chi_{\curly{\abs{\xi_t(0)} > C}}
+    \mid F_{t-1}} =0
+  \end{equation*}
+  in probability.
+  \item For some function $\delta(x) \to 0$ as $x \to 0$ and all large $t$, we have 
+  
+  \begin{equation*}
+    \mathbb{E} \squared{ \abs{\zeta_t(x_{t-1})}^2 \mid F_{t-1}} \leqslant \delta(x_{t-1})
+  \end{equation*}
+  almost surely.
+\end{enumerate}
 \end{assumption}
 
+\begin{assumption}
+The learning rates are all positive, neither too fast nor too slow.
+It holds that $\gamma_t > 0$ for all $t$, $\frac{\gamma_t - \gamma_{t-1}}{\gamma_t} = o(\gamma_t)$,
+and, for the same constant $\lambda$ as in \hyperref[assump:linearization]{Assumption~\ref*{assump:linearization}},
+we have
 
+\begin{equation*}
+  \sum_{t=1}^{\infty} t^{-\frac{1}{2}}\gamma_t^{\frac{1+\lambda}{2}} < \infty.
+\end{equation*}
+(Again, in original paper of \cite{Polyak_Juditsky_1992}, there is a big typo in the condition.)
+\end{assumption}
+
+\begin{theorem}
+Under all assumptions above, as $t \to \infty$, $\bar{x}_t \to x^*$ almost surely 
+and $\sqrt{t}(\bar{x}_t-x^*)$ converges in distribution to $N_p(0, G^{-1}S(G^{-1})^T)$.
+\end{theorem}
+
+As a quick proof outline, 
+we have already discussed the fact that 
+$\curly{V(x_t - x^*)}_{t=1}^{\infty}$ is convergent.
+This fact, when combined with the assumptions that $V(x) \geqslant \alpha \abs{x}^2$
+and $\sum_{t=1}^{\infty} \gamma_t = \infty$
+will quickly show that $x_t \to x^*$ almost surely as $t \to \infty$
+and hence $\bar{x}_t \to x^*$ almost surely as $t \to \infty$.
+The asymptotic normality exhausts all other assumptions in a way more involved way.
 
 
 \section{Theoretical Results in \cite{Fang_et_al_2018}}
 
-We state some theoretical results.
+We now present the main theoretical results 
+in \cite{Fang_et_al_2018}.
+Under the context of \hyperref[sec:basic_setup]{Section~\ref*{sec:basic_setup}},
+the result only takes two assumptions.
 
-\section{Consequences of Theoretical Results in \cite{Fang_et_al_2018}}
+\begin{assumption}\label{assump:Fang_objective}
+  $L(\theta)$ is convex
+        with unique global minimum $\theta_0$, $C^1$ over $\Theta$,
+        and $C^2$ in a neighborhood of $\theta_0$.
+        The gradient $\nabla L(\theta)$ is globally Lipschitz continuous.
+        The Hessian $\nabla^2 L(\theta)$ is locally Lipschitz continuous at $\theta_0$
+        and is positive definite at $\theta_0$.
+\end{assumption}
 
-asc normality plus inference.
+\begin{assumption}\label{assump:Fang_gradient}
+  We have
+        \begin{align*}
+            P\big[\|\nabla \ell(\theta; Z)\|^2\big] & \leqslant C(1 + \|\theta\|^2), \\
+            P\big[\|\nabla \ell(\theta; Z) - \nabla \ell(\theta_0; Z)\|^2\big] &
+            \leqslant \delta(\|\theta - \theta_0\|),
+        \end{align*}
+        where $C$ is a constant and $\delta(x) \to 0$ as $x \to 0$.
+\end{assumption}
 
-\section{Why is Online Bootstrap a Bootstrap Method?}
+\begin{theorem}\label{thm:Fang_main}
+Under \hyperref[assump:Fang_objective]{Assumption~\ref*{assump:Fang_objective}}
+and \hyperref[assump:Fang_gradient]{\ref*{assump:Fang_gradient}}, the online bootstrap method presented in
+\hyperref[sec:basic_setup]{Section~\ref*{sec:basic_setup}}
+admits two asymptotic results as $n \to \infty$:
+The \textbf{asymptotic linearity}
 
-some text
+\begin{equation}\label{asc_linearity}
+    \sqrt{n} (\bar{\theta}_n^*-\theta_0) = - \frac{1}{\sqrt{n}} [\nabla^2 L(\theta_0)]^{-1} 
+    \sum_{i=1}^n W_i \nabla \ell(\theta_0; Z_i) + o_{P}(1).
+\end{equation}
+and \textbf{convergence of Kolmogorov-Smirnov Distance}
 
-\chapter{Generalization of Online Bootstrap}
+\begin{equation}\label{KS_dist}
+            \sup_{v \in \mathbb{R}^p}
+            \Big | P^* \big (  \sqrt{n}(\bar{\theta}^*_n - \bar{\theta}_n) \leqslant v \big)
+            - P \big(\sqrt{n}(\bar{\theta}_n - \theta_0) \leqslant v \big) \Big |
+            \to 0
+\end{equation}
+in probability.
+Here $P^*$ be the conditional 
+        probability given the data.
+\end{theorem}
 
-\section{Basic Setup}\label{sec:basic_setup}
+Note first that the asymptotic linearity result
+\eqref{asc_linearity} contains the several results all in the same formula.
+By setting $W_i \equiv 1$, we get
 
-some text \cite{Fang_et_al_2018}
+\begin{equation}\label{asc_linearity_classic}
+  \sqrt{n} (\bar{\theta}_n-\theta_0) = - \frac{1}{\sqrt{n}} [\nabla^2 L(\theta_0)]^{-1} 
+    \sum_{i=1}^n \nabla \ell(\theta_0; Z_i) + o_{P}(1),
+\end{equation}
+which will lead to the classical results in \cite{Polyak_Juditsky_1992}.
+Subtract \eqref{asc_linearity} from 
+\eqref{asc_linearity_classic}
+yields
+
+\begin{equation}\label{asc_linearity_boot}
+  \sqrt{n} (\bar{\theta}_n^*-\bar{\theta}_n) = - \frac{1}{\sqrt{n}} [\nabla^2 L(\theta_0)]^{-1} 
+    \sum_{i=1}^n (1-W_i) \nabla \ell(\theta_0; Z_i) + o_{P}(1),
+\end{equation}
+which is an asymptotic linearity result for a bootstrap sample.
+
+To write down the asymptotic normality result which follows 
+trivially from the three equations
+\eqref{asc_linearity, asc_linearity_classic, asc_linearity_boot}, 
+put 
+
+\begin{equation*}
+  \Sigma := [\nabla^2 L(\theta_0)]^{-1} 
+        P[\nabla \ell(\theta_0; Z) \nabla \ell(\theta_0; Z)^T] 
+        [\nabla^2 L(\theta_0)]^{-1}.
+\end{equation*}
+Then we have the following convergence in distribution as $n \to \infty$:
+
+\begin{equation*}
+        \sqrt{n}(\bar{\theta}_n - \theta_0) \to N_p(0, \Sigma),
+    \end{equation*}
+    \begin{equation*}
+        \sqrt{n}(\bar{\theta}_n^* - \theta_0) \to N_p(0, 2\Sigma),
+    \end{equation*}
+    \begin{equation*}
+        \sqrt{n}(\bar{\theta}_n^* - \bar{\theta}_n) \to N_p(0, \Sigma).
+    \end{equation*}
+
+We emphasize that they are unconditional limits:
+the original sample $Z_1, \ldots$ is assumed to be random in all three limits.
+\eqref{KS_dist}
+says precisely that $\sqrt{n}(\bar{\theta}_n^* - \bar{\theta}_n) \to N_p(0, \Sigma)$
+still holds when conditioned on the original sample.
+
+The proof to \eqref{asc_linearity} and \eqref{KS_dist} 
+is underwhelming given Theorem 2 of \cite{Polyak_Juditsky_1992}.
+\eqref{asc_linearity} is proved directly by 
+verifying 
+assumptions in Theorem 2 of \cite{Polyak_Juditsky_1992}
+discussed in \hyperref[sec:PJ_theorem2]{Section~\ref*{sec:PJ_theorem2}},
+which works simultaneously for 
+both the original SGD path 
+and the bootstrapped SGD path.
+As it turns out, these assumptions are not hard to check.
+As already mentioned in \hyperref[sec:PJ_theorem2]{Section~\ref*{sec:PJ_theorem2}},
+we put $R = \nabla L$ and,
+if $t=n$, put $x_{t-1} = \hat{\theta}_{n-1}$ or $\hat{\theta}_{n-1}^*$,
+$y_t = \nabla \ell(\hat{\theta}_{n-1};Z_n)$ or $W_n\nabla \ell(\hat{\theta}_{n-1}^*;Z_n)$,
+$\xi_t=
+\nabla \ell(\hat{\theta}_{n-1};Z_n) - \nabla L(\hat{\theta}_{n-1})$
+or $W_n\nabla \ell(\hat{\theta}_{n-1}^*;Z_n) - \nabla L(\hat{\theta}_{n-1}^*)$,
+$F_t = \sigma(Z_1, \ldots, Z_n)$ 
+or $\sigma((Z_1, W_1), \ldots, (Z_n, W_n))$.
+The Lyapunov function is $V(\theta) := L(\theta+\theta_0)-L(\theta_0) + \lambda \abs{\theta}^2$.
+Other conditions will follow with no difficulty.
+Once \eqref{asc_linearity} is proved, 
+\eqref{KS_dist} is basically trivial because one can check 
+the Lindeberg's condition directly 
+in the probability space conditioned on the original sample 
+and apply the central limit theorem to show that 
+$\sqrt{n}(\bar{\theta}_n^* - \bar{\theta}_n)$ is asymptotically
+normal conditioned on the original sample.
+
+\section{Statistical Inference Using Theoretical Results in \cite{Fang_et_al_2018}}
+
+In \cite{Fang_et_al_2018}, 
+after covering the theoretical results, 
+the authors provided quite a few examples of application to situations 
+like linear models, logistic regression, and so on.
+We will not go over these examples. 
+Instead, what I want to do in this section is to 
+illustrate concretly how to do inference using \hyperref[thm:Fang_main]{Theorem~\ref*{thm:Fang_main}}.
+
+Given $\alpha \in (0,1)$ and $k \in \{1, \ldots, p\}$,
+the task I would like to take on is to construct 
+a bootstrap confidence interval for $\theta_{0,k}$,
+the $k$th component of $\theta_0$.
+If we know the distribution of $\bar{\theta}_{n,k}$,
+the $k$th component of $\bar{\theta}_{n}$, 
+then we can simply $u$ and $v$ are quantiles such that
+
+\begin{equation*}
+    P \curly{u \leqslant \sqrt{n}(\bar{\theta}_{n,k} - \theta_{0,k}) \leqslant v} = 1-\alpha.
+\end{equation*}
+Consequently,
+
+\begin{equation*}
+    P \curly{ \theta_{0,k} \in \squared{\bar{\theta}_{n,k}-\frac{v}{\sqrt{n}}, 
+    \bar{\theta}_{n,k}-\frac{u}{\sqrt{n}}}} = 1-\alpha.
+\end{equation*}
+To estimate $u$ and $v$ using online bootstrap, let us put, for $b \in \{1, \ldots, B\}$, that 
+
+\begin{equation*}
+  \hat{\theta}^{*b}_n := \hat{\theta}^{*b}_{n-1} - \gamma_n W_{n,b} \nabla \ell(\hat{\theta}^{*b}_{n-1}; Z_n),
+\end{equation*}
+and 
+\begin{equation*}
+  \bar{\theta}^{*b}_n := \frac{1}{n}\sum_{i=1}^n \hat{\theta}^{*b}_i.
+\end{equation*}
+Here $\{W_{n,b}\}_{b=1}^B$ is, for each fixed $n$, 
+independent identically distributed copies of $W_n$.
+Then if $\hat{q}_{\alpha}$ is the sample $\alpha$-quantile 
+of $\curly{\bar{\theta}^{*b}_{n,k}-\bar{\theta}_{n,k}}_{b=1}^B$, then
+a bootstrap confidence interval of $\theta_{0,k}$ is given by 
+
+\begin{equation*}
+    \squared{\bar{\theta}_{n,k} - \hat{q}_{1-\alpha}, \bar{\theta}_{n,k} - \hat{q}_{\alpha}}.
+\end{equation*}
+
+\section{Why is Online Bootstrap a Bootstrap Method?}\label{sec:why_bootstrap}
+
+One will notice that, 
+although \cite{Fang_et_al_2018}
+calls their method "online bootstrap",
+it actually does not resample the data $Z_i$'s 
+in any way. The method merely adds a random 
+perturbation to the learning rates
+to get a bootstrapped path.
+
+The authors of \cite{Fang_et_al_2018}
+provide the following justifications 
+to answer why their method is a bootstrap method.
+Say that our stream of data stops at a large $N$.
+That is, we receive $Z_1, \ldots, Z_N$.
+Suppose, hypothetically, 
+that we store all $Z_1, \ldots, Z_N$
+and we carry out bootstrap using the empirical distribution 
+of $Z_1, \ldots, Z_N$.
+In other words, we get a bootstrap sample 
+$Z_1^*, \ldots, Z_N^*$ by sampling 
+        with replacement from $\{Z_1, \ldots, Z_N\}$.
+This is clearly inpractical and defeats the purpose 
+of online learning.
+Now, for $i \in \{1, \ldots, N\}$,
+let $K_i$ be the number of times 
+$Z_i$ shows up in 
+        $\{Z_1^*, \ldots, Z_N^*\}$.
+We proceed by \textit{reordering} the bootstrap sample 
+$\{Z_1^*, \ldots, Z_N^*\}$
+in the format $\{K_1 \text{ times } Z_1, \ldots, K_N \text{ times } Z_N\}$
+and consider an SGD with \textit{batch size} $K_1, \ldots, K_N$ 
+on this reordered bootstrap sample.
+By definition, this means the following iterations:
+
+\begin{equation}\label{reordered_hypo_boot}
+            \begin{split}
+                & \hat{\theta}_1^* = \hat{\theta}_0^* - \gamma_1 K_1 \nabla \ell(\hat{\theta}_0^*; Z_1), \\
+                & \hat{\theta}_2^* = \hat{\theta}_1^* - \gamma_2 K_2 \nabla \ell(\hat{\theta}_1^*; Z_2), \\
+                & \cdots \\
+                & \hat{\theta}_N^* = \hat{\theta}_{N-1}^* - \gamma_N K_N \nabla \ell(\hat{\theta}_{N-1}^*; Z_N).
+            \end{split}
+\end{equation}
+
+\begin{remark}
+  In fact, given data $Z_1, Z_2, \ldots$ and batch sizes $K_1, K_2, \ldots$,
+an \textbf{SGD with batches $K_1, K_2, \ldots$} can refer to (at least) two 
+possible ways of doing iterations.
+One (persumably more common) way is to do SGD with \textbf{average gradients} inside a batch
+for each iteration:
+
+\begin{equation*}
+            \begin{split}
+                & \hat{\theta}_1 = \hat{\theta}_0 - \frac{\gamma_1}{K_1} \sum_{j = 1}^{K_1}
+                \nabla \ell(\hat{\theta}_0^*; Z_j), \\
+                & \hat{\theta}_2 = \hat{\theta}_1 - 
+                \frac{\gamma_2}{K_2} \sum_{j = K_1+1}^{K_2}
+                \nabla \ell(\hat{\theta}_1; Z_j), \\
+                & \cdots ;
+            \end{split}
+\end{equation*}
+the other is to do SGD with \textbf{sum of gradients} inside a batch for each iteration:
+\begin{equation*}
+            \begin{split}
+                & \hat{\theta}_1 = \hat{\theta}_0 - \gamma_1 \sum_{j = 1}^{K_1}
+                \nabla \ell(\hat{\theta}_0; Z_j), \\
+                & \hat{\theta}_2 = \hat{\theta}_1 - 
+                \gamma_2 \sum_{j = K_1+1}^{K_2}
+                \nabla \ell(\hat{\theta}_1; Z_j), \\
+                & \cdots .
+            \end{split}
+\end{equation*}
+For the sake of argument in the present section,
+the authors of \cite{Fang_et_al_2018} intentionally chooses to use the later
+for the reordered hypothetical bootstrap sample.
+\end{remark}
+
+Now we return to 
+\eqref{reordered_hypo_boot}.
+Given that $(K_1, \ldots, K_N)$
+follows a multinomial distribution with $N$ trials 
+and success probabilities $\bracket{\frac{1}{N},\ldots, \frac{1}{N}}$,
+every $K_i$ independently
+ follows binomial 
+distribution with success probability $\frac{1}{N}$
+with $N$ trials and is independent of the data.
+As $N \to \infty$, each $K_i$ 
+will converge to Poisson distribution with rate $1$.
+Therefore, \eqref{reordered_hypo_boot}
+corresponds to the online bootstrap method introduced in 
+\hyperref[sec:basic_setup]{Section~\ref*{sec:basic_setup}}
+with all $W_i$'s following Poisson distribution of rate $1$.
+
+
+\chapter{A Generalization of Online Bootstrap}
+
+After reading \cite{Fang_et_al_2018}, 
+I think that the online bootstrap method 
+has certainly answered the need of the carrying out 
+inference in the context of online learning plus SGD.
+However, the justification of 
+why the method is indeed a bootstrap method is relatively weak.
+The paper hardly answers the bootstrap theoretical question 
+of \textit{what happens if we indeed resample from the online data 
+for SGD iterations} and, given that basically 
+all further research about online bootstrap I can find 
+builds on \cite{Fang_et_al_2018}, I believe that the 
+following proposal remains open for further research.
+
+\section{The New Research Proposal}
+
+Given a stream of data $Z_1, \ldots$,
+assumed to be independent and identically distributed with 
+some unknown distribution $P$,
+as soon as $Z_n$ arrives,
+let $\hat{P}_n$ be any (continuous) online estiamtion of $P$
+using only $Z_1, \ldots, Z_n$.
+By an online estimation, we mean that $\hat{P}_n$
+estimates $P$ in a way that does put the newly arrived $Z_n$ into consideration 
+and, as $n \to \infty$, $\hat{P}_n \to P$ while only a vanishing precentage of data is stored.
+We sample $Z_n^*$ from $\hat{P}_n$.
+With the same initialization $\hat{\theta}_0^* := \hat{\theta}_0$,
+define, for $n \geqslant 1$, that 
+
+\begin{equation*}
+  \hat{\theta}_n^* := \hat{\theta}_{n-1}^*-\gamma_n \nabla \ell(\hat{\theta}_{n-1}^*; Z_n^*).
+\end{equation*}
+In principle, especially if we have some parametric model for the $Z_n$'s,
+$\hat{P}_n$ can even depend on $\hat{\theta}_n$'s.
+But to keep the (already a bit complicated) proposal simple,
+we will assume that $\hat{P}_n$ only looks at the data.
+
+The research question is, for this newly defined $\hat{\theta}_n^*$'s,
+do we still have the results in \cite{Polyak_Juditsky_1992} and \cite{Fang_et_al_2018} such as 
+consistency, asymptotic normality, and convergence in Kolmogorov-Smirnov distance
+under suitable assumptions?
+If yes, then is it possible that, at least in certain cases, this way of online bootstrap 
+is more efficient than the methods presented by \cite{Fang_et_al_2018}?
+
+The argument presented in
+\hyperref[sec:why_bootstrap]{Section~\ref*{sec:why_bootstrap}}
+is irrelevant to this new question because setting 
+$\hat{P}_n$ to be the empirical distribution is not a valid online estimation method.
+We present several possibilities of $\hat{P}_n$.
+
+\section{Examples of Online Estimation Methods}\label{sec:online_estimation}
+
+To make the low-memory requirement precise,
+let $m_n$ be the number of real numbers that have to be stored
+after $Z_n$ arrives in order to sample from $\hat{P}_n$
+and to update $\hat{P}_n$ to $\hat{P}_{n+1}$ later.
+We are tasked to require $\frac{m_n}{n} \to 0$ as $n \to \infty$.
+
+\begin{example}[Parametric Setting]
+If the statistician has a parametric model for $Z_n$,
+then $\hat{P}_n$ can be obtained by any estimator of the parameter 
+and there will be no memory requirements.
+\end{example}
+
+\begin{example}[Reservoir Sampling \citep{Vitter_1985}]\label{ex:subsampling}
+This is the closest example to the standard bootstrap procedure 
+using empirical distribution.
+Keep a \textbf{reservoir} $S_n \subseteq \curly{Z_1, \ldots, Z_n}$
+of size $m_n$ and let $\hat{P}_n$ be the empirical distribution of $S_n$,
+so that sampling $Z_n^*$ from $\hat{P}_n$ means drawing uniformly from $S_n$.
+When $Z_{n+1}$ arrives, it is either discarded or put into $S_n$
+(possibly replacing a uniformly chosen element of $S_{n-1}$),
+with probabilities that do not depend on the values of the data.
+For example, we can keep each $Z_n$ independently with probability $p_n$,
+where $p_n \to 0$ and $\sum_{n=1}^{\infty} p_n = \infty$.
+It is clear that $\hat{P}_n \to P$ almost surely as soon as $m_n \to \infty$.
+A continuous version of $\hat{P}_n$ can be obtained by adding a small independent noise to $Z_n^*$,
+as in the smoothed bootstrap \citep{Silverman_Young_1987}.
+\end{example}
+
+\begin{example}[Streaming Quantile Summaries]\label{ex:quantile_summaries}
+Suppose that the $Z_n$'s are real-valued with cumulative distribution function $F$
+so that $P$ is equally well described by the quantile function $F^{-1}$.
+A \textbf{quantile summary} is a small data structure, updated as each $Z_n$ arrives,
+from which one can read an approximate $u$-quantile $\hat{F}_n^{-1}(u)$
+of $Z_1, \ldots, Z_n$ for every $u \in (0,1)$.
+For example, the summary of \cite{Greenwald_Khanna_2001}
+stores $m_n = O(\epsilon^{-1} \log(\epsilon n))$ numbers
+and guarantees that, for all $u$ simultaneously,
+the rank of $\hat{F}_n^{-1}(u)$ among $Z_1, \ldots, Z_n$ is within $\epsilon n$ of $un$.
+Letting the accuracy $\epsilon = \epsilon_n$ decrease to $0$ slowly with $n$
+keeps $\frac{m_n}{n} \to 0$, and the Glivenko--Cantelli theorem then gives
+$\sup_{z} \abs{\hat{F}_n(z) - F(z)} \to 0$ almost surely.
+Alternatively, one can run the Robbins--Monro type quantile recursion of \cite{Tierney_1983}
+on a grid of $K$ levels, so that $m_n = O(K)$.
+In both cases $Z_n^*$ is sampled by inversion,
+$Z_n^* := \hat{F}_n^{-1}(U_n)$ with $U_n$ uniform on $(0,1)$,
+and $\hat{P}_n$ is continuous if $\hat{F}_n^{-1}$ is interpolated linearly
+between the stored quantiles.
+\end{example}
+
+\begin{example}[Recursive Kernel Density Estimation \citep{Wolverton_Wagner_1969}]\label{ex:recursive_kde}
+Suppose that the $Z_n$'s are $\mathbb{R}^d$-valued
+and $P$ has a Lebesgue density $f$.
+The \textbf{recursive kernel density estimator} of \cite{Wolverton_Wagner_1969} is
+
+\begin{equation*}
+  \hat{f}_n(z) := \frac{1}{n} \sum_{i=1}^n \frac{1}{h_i^d} K \bracket{\frac{z - Z_i}{h_i}}
+  = \bracket{1 - \frac{1}{n}} \hat{f}_{n-1}(z) + \frac{1}{n h_n^d} K \bracket{\frac{z - Z_n}{h_n}},
+\end{equation*}
+where $K$ is a kernel and $h_n \to 0$ are bandwidths.
+Unlike the usual kernel density estimator,
+each $Z_i$ keeps the bandwidth $h_i$ it was given on arrival,
+so $\hat{f}_n$ is obtained from $\hat{f}_{n-1}$ and $Z_n$ alone.
+Its almost sure convergence is studied in \cite{Wegman_Davies_1979}.
+To keep the memory low, $\hat{f}_n$ is stored through its values on a finite grid
+(refined slowly as $n$ grows), so that $m_n$ is the size of the grid,
+and $Z_n^*$ is drawn from the density proportional to the interpolated values of $\hat{f}_n$.
+\end{example}
+
+\section{Expected Challenges of the New Proposal}
+
+Given that I have only studied \cite{Polyak_Juditsky_1992}
+and \cite{Fang_et_al_2018} and have not worked much 
+on the proposal, the only thing I can say is that 
+Theorem 2 of \cite{Polyak_Juditsky_1992}
+will not directly apply to this proposal because 
+\hyperref[assump:martingale_difference]{Assumption~\ref*{assump:martingale_difference}}
+does not apply in this case:
+we will not have a martingale difference sequence for $\xi_t$'s.
+A different set of techniques is required for the completion of the new project.
+
+Another more fundamental challenge for this new proposal is that 
+we need to find out a convincing applied reason to care about the project.
+In \cite{Fang_et_al_2018}, the motivation was to fill the gap of carrying out 
+statistical inference in online learning plus SGD setting 
+and that job is already done by simply adding noise to the learning rates,
+without any care to the underlying distribution $P$ or the need of memorizing $m_n$ numbers.
+Thus, for the new project to stand aside from just pure interest of bootstrap theory, 
+if the new project still focus on statistical inference of $\theta_0$,
+we should ideally be able to find out at least one practical circumstance which 
+this generalization performs strictly better than \cite{Fang_et_al_2018}
+or manages to do something which \cite{Fang_et_al_2018} cannot do at all,
+the chance of which is slim because \cite{Fang_et_al_2018} achives the covariance 
+matrix that is standard in the M-estimation theory.
+So, very likely, we will have to change the empirical goal of the project 
+to something very different, which I struggle to come up.
+Even if I manage to come up with it, 
+the proposed results such as consistency and asymptotic normality 
+will very likely become an intermediate step to the final goal 
+and the shape of the project will change a lot.
+
+
 
 \bibliographystyle{plainnat}
 \def\bibname{References} % Nom obligatoire de la section des références.
